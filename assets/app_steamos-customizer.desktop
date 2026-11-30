@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Steam Customizer
-GenericName=Steam Customizer
+Name=SteamOS Customizer
+GenericName=SteamOS Customizer
 Exec=konsole -e /home/deck/Projects/git/steamos-customizer/start.sh
 Icon=applications-utilities-symbolic
 Terminal=false
