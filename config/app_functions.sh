@@ -37,6 +37,28 @@ check_update(){
     [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/$(git branch --show-current))" ]
 }
 
+# Returns 0 only if pacman's DB and cache live on a writable filesystem and the cache dir exists
+pacman_is_active(){
+    command -v pacman >/dev/null 2>&1 || return 1
+    command -v pacman-conf >/dev/null 2>&1 || return 1
+
+    local dbpath cachedir
+    dbpath=$(pacman-conf DBPath 2>/dev/null)
+    cachedir=$(pacman-conf CacheDir 2>/dev/null | head -n1)
+
+    [[ -n ${dbpath} && -d ${dbpath} ]] || return 1
+    [[ -n ${cachedir} && -d ${cachedir} ]] || return 1
+
+    # Check the filesystem that actually holds the pacman DB (-T = containing mount of that path)
+    local opts
+    for p in "${dbpath}" "${cachedir}"; do
+        opts=$(findmnt -no OPTIONS -T "${p}" 2>/dev/null)
+        [[ ,${opts}, == *,ro,* ]] && return 1
+    done
+
+    return 0
+}
+
 draw_logo() {
     echo -e "${blue}"
     cat << "EOF"
