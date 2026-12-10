@@ -64,7 +64,8 @@ while true; do
                 5) opt_firewall ;;
                 6) opt_wireguard ;;
                 7) opt_nas-toggle ;;
-                8) create_desktop-shortcut ;;
+                8) opt_isomount ;;
+                9) create_desktop-shortcut ;;
                 b) continue ;;
                 q)
                     echo "Bye"

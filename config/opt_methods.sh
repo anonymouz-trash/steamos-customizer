@@ -248,3 +248,19 @@ opt_cryoutilities(){
     echo
     read -p "Press any key to resume ..."
 }
+
+opt_isomount(){
+    clear
+    draw_logo
+    echo -e "\n${white}[+] ${blue}Add/Remove mount ISO option to right-click context menu in Dolphin.\n"
+    if [ -f "${app_home}/.local/bin/iso-mount" ]; then
+        read -r -p 'Context menu entry already exists! Do you want to remove it? [y/N] ' input
+        if [[ "${input}" == "y" ]]; then
+            ./assets/opt_iso-mount.sh uninstall
+        fi
+    else
+        ./assets/opt_iso-mount.sh install
+    fi
+    echo
+    read -p "Press any key to resume ..."
+}
