@@ -91,6 +91,7 @@ while true; do
                 5) opt_gyrodsu-steamcontroller ;;
                 6) opt_gyrodsu-combined ;;
                 7) opt_cryoutilites ;;
+                8) opt_add-switch2-to-es-de ;;
                 b) continue ;;
                 q)
                     echo "Bye"

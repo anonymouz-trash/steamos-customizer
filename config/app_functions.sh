@@ -159,6 +159,8 @@ draw_plugin_menu() {
 
   7) CryoUtilities
 
+  8) Add Nintendo Switch 2 to ES-DE (experimental)
+
   b) Back
   q) Exit
 

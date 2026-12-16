@@ -252,7 +252,7 @@ opt_cryoutilities(){
 opt_isomount(){
     clear
     draw_logo
-    echo -e "\n${white}[+] ${blue}Add/Remove mount ISO option to right-click context menu in Dolphin.\n"
+    echo -e "\n${white}[+] ${blue}Add/Remove mount ISO option to right-click context menu in Dolphin.${nocolor}\n"
     if [ -f "${app_home}/.local/bin/iso-mount" ]; then
         read -r -p 'Context menu entry already exists! Do you want to remove it? [y/N] ' input
         if [[ "${input}" == "y" ]]; then
@@ -263,4 +263,170 @@ opt_isomount(){
     fi
     echo
     read -p "Press any key to resume ..."
+}
+
+# ---------------------------------------------------------------------------
+# Helper: insert a block before the LAST closing tag of an XML file
+# Args: file  tag-name  presence-regex  block
+# ---------------------------------------------------------------------------
+_es_block_insert() {
+    local file="$1" tag="$2" marker="$3" block="$4"
+    local name last_line backup tmp
+    name=$(basename -- "$file")
+
+    if [[ ! -f "$file" ]]; then
+        echo -e "\n${white}[+] ${red}Error: ${white}$file not found.${nocolor}" >&2
+        return 1
+    fi
+
+    # Skip if already present (makes the function safe to re-run)
+    if grep -qE "$marker" "$file"; then
+        echo -e "\n${white}[+] ${blue}$name: already present - nothing to do.${nocolor}"
+        return 0
+    fi
+
+    # Line number of the LAST closing tag (case-insensitive)
+    last_line=$(grep -n -i "</${tag}>" "$file" | tail -n 1 | cut -d: -f1)
+    if [[ -z "$last_line" ]]; then
+        echo -e "\n${white}[+] ${red}Error: ${white}no </${tag}> tag found in $name.${nocolor}" >&2
+        return 1
+    fi
+
+    # Backup before touching the file
+    backup="${file}.bak.$(date +%Y%m%d-%H%M%S)"
+    cp -- "$file" "$backup" || return 1
+
+    # Rebuild: everything before the tag, the new block, then the rest
+    tmp=$(mktemp) || return 1
+    {
+        head -n $((last_line - 1)) "$file"
+        printf '\n%s\n' "$block"
+        tail -n +"$last_line" "$file"
+    } > "$tmp" && cat -- "$tmp" > "$file"
+    rm -f -- "$tmp"
+
+    echo -e "\n${white}[+] ${blue}$name: block inserted before line $last_line.${nocolor}"
+    echo -e "${white}[+] ${blue}Backup: $backup${nocolor}"
+}
+
+# ---------------------------------------------------------------------------
+# Helper: remove an exact block from a file again
+# Args: file  presence-regex  block
+# ---------------------------------------------------------------------------
+_es_block_remove() {
+    local file="$1" marker="$2" block="$3"
+    local name content variant backup
+    name=$(basename -- "$file")
+
+    if [[ ! -f "$file" ]]; then
+        echo -e "\n${white}[+] ${red}Error: ${white}$file not found.${nocolor}" >&2
+        return 1
+    fi
+
+    if ! grep -qE "$marker" "$file"; then
+        echo -e "\n${white}[+] ${blue}$name: not present - nothing to remove.${nocolor}"
+        return 0
+    fi
+
+    # Read the whole file; the trailing "x" keeps trailing newlines intact
+    content=$(cat -- "$file"; printf x)
+    content=${content%x}
+
+    # Try to remove the block together with the blank line added on insert
+    for variant in $'\n'"$block"$'\n' "$block"$'\n' "$block"; do
+        if [[ "$content" == *"$variant"* ]]; then
+            backup="${file}.bak.$(date +%Y%m%d-%H%M%S)"
+            cp -- "$file" "$backup" || return 1
+            content=${content/"$variant"/}
+            printf '%s' "$content" > "$file"
+            echo -e "\n${white}[+] ${blue}$name: block removed.${nocolor}"
+            echo -e "${white}[+] ${blue}Backup: $backup${nocolor}"
+            return 0
+        fi
+    done
+
+    echo -e "\n${white}[+] ${red}$name: ${white}entries found, but they differ from the inserted block - please remove them manually.${nocolor}" >&2
+    return 2
+}
+
+# ---------------------------------------------------------------------------
+# Main function: add or remove the Switch 2 setup for ES-DE
+# Optional argument: install | remove (otherwise a small menu is shown)
+# ---------------------------------------------------------------------------
+opt_add-switch2-to-es-de(){
+    clear
+    draw_logo
+    local DIR="${HOME}/ES-DE/custom_systems"
+    local RULES_FILE="${DIR}/es_find_rules.xml"
+    local SYSTEMS_FILE="${DIR}/es_systems.xml"
+    local action="$1" choice
+
+    # ---- Blocks (must stay byte-identical for "remove" to find them) --------
+    local RULES_BLOCK
+    RULES_BLOCK=$(cat <<'EOF'
+    <!-- Eperimental Switch 2 Emulators -->
+    <emulator name="EGLANTINE">
+        <rule type="systempath">
+            <entry>eglantine</entry>
+        </rule>
+        <rule type="staticpath">
+            <entry>~/Applications/eglantine*.appimage</entry>
+        </rule>
+    </emulator>
+    <emulator name="LICHII">
+        <rule type="systempath">
+            <entry>lichii</entry>
+        </rule>
+        <rule type="staticpath">
+            <entry>~/Applications/lichii*.appimage</entry>
+        </rule>
+    </emulator>
+EOF
+)
+
+    local SYSTEMS_BLOCK
+    SYSTEMS_BLOCK=$(cat <<'EOF'
+  <!-- Experimental Switch 2 Emulators -->
+  <system>
+	<name>switch2</name>
+	<fullname>Nintendo Switch 2</fullname>
+	<path>%ROMPATH%/switch2</path>
+	<extension>.nup</extension>
+	<command label="Eglantine (Standalone)">%INJECT%=%BASENAME%.esprefix %EMULATOR_EGLANTINE% -f -g %ROM%</command>
+	<command label="Lichii (Standalone)">%INJECT%=%BASENAME%.esprefix %EMULATOR_LICHII% -f -g %ROM%</command>
+	<platform>switch2</platform>
+	<theme>switch2</theme>
+  </system>
+EOF
+)
+
+    # ---- Choose action -------------------------------------------------------
+    if [[ -z "$action" ]]; then
+        echo -e "\n${white}[1] ${blue}Add Switch 2 systems/emulators to ES-DE${nocolor}"
+        echo -e "${white}[2] ${blue}Remove them again${nocolor}"
+        echo -e "${white}[0] ${blue}Back${nocolor}\n"
+        read -r -p "Choice: " choice
+        case "$choice" in
+            1) action=install ;;
+            2) action=remove ;;
+            *) return 0 ;;
+        esac
+    fi
+
+    case "$action" in
+        install)
+            _es_block_insert "$RULES_FILE"   "ruleList"   'emulator name="(EGLANTINE|LICHII)"' "$RULES_BLOCK"
+            _es_block_insert "$SYSTEMS_FILE" "systemList" '<name>switch2</name>'               "$SYSTEMS_BLOCK"
+            ;;
+        remove)
+            _es_block_remove "$RULES_FILE"   'emulator name="(EGLANTINE|LICHII)"' "$RULES_BLOCK"
+            _es_block_remove "$SYSTEMS_FILE" '<name>switch2</name>'               "$SYSTEMS_BLOCK"
+            ;;
+        *)
+            echo -e "\n${white}[+] ${red}Unknown action: ${white}$action${nocolor}" >&2
+            ;;
+    esac
+
+    echo
+    read -n 1 -s -r -p "Press any key to resume ..."
 }
