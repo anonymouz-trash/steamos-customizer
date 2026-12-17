@@ -125,15 +125,15 @@ draw_theme_menu() {
 
   [ CURSOR ]                        [ GTK ]
 
-    1) Bibata                         3) Lavanda
-                                      4) Layan
-  [ ICON ]                            5) WhiteSur
+    1) Bibata                         4) Lavanda
+                                      5) Layan
+  [ ICON ]                            6) WhiteSur
 
     2) Reversal                     [ KDE ]
 
-                                      6) Lavanda
-                                      7) Layan
-                                      8) WhiteSur
+  [ Terminal ]                        7) Lavanda
+                                      8) Layan
+    3) Steamfetch                     9) WhiteSur
 
 
   b) Back

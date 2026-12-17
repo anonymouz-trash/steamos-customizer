@@ -269,3 +269,72 @@ cust_bibata(){
     cd ${pwd}
     read -p "Press any key to resume ..."
 }
+
+cust_steamfetch(){
+    clear
+    draw_logo
+
+    local src="./assets/cust_steamfetch.sh"
+    local rc="$HOME/.bashrc"
+    local m_begin="# >>> steamfetch (SteamOS Customizer) >>>"
+    local m_end="# <<< steamfetch (SteamOS Customizer) <<<"
+    local installed=0 choice
+
+    [[ -f "$rc" ]] && grep -qF "$m_begin" "$rc" && installed=1
+
+    # --- Already installed: offer update / removal ---
+    if (( installed )); then
+        echo -e "\n${white}[+] ${blue}Steamfetch is already installed in ~/.bashrc${nocolor}\n"
+        echo -e "${white}  [u] Update  [r] Remove  [any other key] Cancel${nocolor}\n"
+        read -n1 -s -p "Choice: " choice
+        echo
+
+        case "$choice" in
+            r|R)
+                echo -e "\n${white}[+] ${blue}Removing Steamfetch from ~/.bashrc ...${nocolor}\n"
+                cp "$rc" "$rc.bak" || { echo -e "${red}[-] Could not create backup, aborting.${nocolor}"; echo; read -p "Press any key to resume ..."; return 1; }
+                # Delete everything between (and including) the two markers
+                sed -i "/^$(printf '%s' "$m_begin" | sed 's/[][\.*^$/]/\\&/g')\$/,/^$(printf '%s' "$m_end" | sed 's/[][\.*^$/]/\\&/g')\$/d" "$rc"
+                if grep -qF "$m_begin" "$rc"; then
+                    echo -e "${red}[-] Removal failed, restoring backup.${nocolor}"
+                    cp "$rc.bak" "$rc"
+                else
+                    echo -e "${white}[+] ${blue}Steamfetch removed. Backup: ~/.bashrc.bak${nocolor}"
+                fi
+                ;;
+            u|U)
+                # Remove the old block first, then fall through to the install below
+                cp "$rc" "$rc.bak"
+                sed -i "/^$(printf '%s' "$m_begin" | sed 's/[][\.*^$/]/\\&/g')\$/,/^$(printf '%s' "$m_end" | sed 's/[][\.*^$/]/\\&/g')\$/d" "$rc"
+                installed=0
+                ;;
+            *)
+                echo -e "\n${white}[+] ${blue}Cancelled.${nocolor}"
+                ;;
+        esac
+    fi
+
+    # --- Not installed (or update requested): append the block ---
+    if (( ! installed )) && [[ "$choice" != [rR] ]]; then
+        echo -e "\n${white}[+] ${blue}Installing Steamfetch in ~/.bashrc ...${nocolor}\n"
+
+        if [[ ! -f "$src" ]]; then
+            echo -e "${red}[-] Source file not found: $src${nocolor}"
+        else
+            [[ -f "$rc" ]] || touch "$rc"
+            cp "$rc" "$rc.bak"
+            # Make sure the existing file ends with a newline before appending
+            [[ -s "$rc" && -n "$(tail -c1 "$rc")" ]] && echo >> "$rc"
+            {
+                echo "$m_begin"
+                cat "$src"
+                echo "$m_end"
+            } >> "$rc"
+            echo -e "${white}[+] ${blue}Steamfetch installed. Open a new terminal to see it.${nocolor}"
+            echo -e "${white}[+] ${blue}Backup: ~/.bashrc.bak${nocolor}"
+        fi
+    fi
+
+    echo
+    read -p "Press any key to resume ..."
+}

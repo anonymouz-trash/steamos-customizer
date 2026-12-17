@@ -112,12 +112,13 @@ while true; do
             case $choice in
                 1) cust_bibata ;;
                 2) cust_reversal ;;
-                3) cust_gtk_lavanda ;;
-                4) cust_gtk_layan ;;
-                5) cust_gtk_whitesur ;;
-                6) cust_kde_lavanda ;;
-                7) cust_kde_layan ;;
-                8) cust_kde_whitesur ;;
+                3) cust_steamfetch ;;
+                4) cust_gtk_lavanda ;;
+                5) cust_gtk_layan ;;
+                6) cust_gtk_whitesur ;;
+                7) cust_kde_lavanda ;;
+                8) cust_kde_layan ;;
+                9) cust_kde_whitesur ;;
                 b) continue ;;
                 q)
                     echo "Bye"
