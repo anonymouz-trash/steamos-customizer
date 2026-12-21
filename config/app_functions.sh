@@ -32,9 +32,49 @@ else
     system_os="Something else (use at your own risk)"
 fi
 
-check_update(){
-    git fetch origin >/dev/null 2>&1
-    [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/$(git branch --show-current))" ]
+# Returns: 0 = update available, 1 = up to date, 2 = check failed
+check_update() {
+    local behind
+    # Never prompt for credentials and give up after 10 seconds
+    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$SCRIPT_DIR" fetch --quiet >/dev/null 2>&1 || return 2
+    # Count the commits that exist upstream but not locally
+    behind=$(git -C "$SCRIPT_DIR" rev-list --count 'HEAD..@{u}' 2>/dev/null) || return 2
+    (( behind > 0 ))
+}
+
+update_script() {
+    clear
+    draw_logo
+
+    local status=0 answer
+    echo -e "${white}[+] Checking for updates...${nocolor}"
+    check_update || status=$?
+
+    case $status in
+        0)
+            echo -e "${blue}[+] Update available. New commits:${nocolor}"
+            git -C "$SCRIPT_DIR" --no-pager log --oneline 'HEAD..@{u}'
+            echo
+            read -rp "Install update now? [y/N] " answer
+            if [[ $answer =~ ^[Yy]$ ]]; then
+                # Fast-forward only, so local work is never overwritten
+                if git -C "$SCRIPT_DIR" merge --ff-only --quiet '@{u}'; then
+                    echo -e "${blue}[+] Update installed, restarting...${nocolor}"
+                    sleep 2
+                    exec bash "$SCRIPT_PATH" "${SCRIPT_ARGS[@]}"
+                else
+                    echo -e "${red}[+] Update failed. Check 'git status' in ${SCRIPT_DIR}${nocolor}"
+                fi
+            else
+                echo -e "${white}[+] Update skipped.${nocolor}"
+            fi
+            ;;
+        1) echo -e "${blue}[+] Already up to date.${nocolor}" ;;
+        *) echo -e "${red}[+] Update check failed (network, git repository or upstream branch missing).${nocolor}" ;;
+    esac
+
+    echo
+    read -rp "Press Enter to continue..."
 }
 
 # Returns 0 only if pacman's DB and cache live on a writable filesystem and the cache dir exists
@@ -84,7 +124,7 @@ draw_menu() {
   5) >> SteamOS plugin section    (like Decky Loader, EmuDeck, NSL, ...)
   6) >> KDE Themeing section
 
-
+  u) Check for updates
 
   q) Exit
 

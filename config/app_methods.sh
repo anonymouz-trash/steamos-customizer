@@ -111,7 +111,7 @@ create_desktop-shortcut(){
             rm -fv ${app_home}/Desktop/steamos-customizer.desktop
         fi
     else
-        sed -i "s|^Exec=.*|Exec=konsole -e ${app_pwd}/start.sh|" ./assets/app_steamos-customizer.desktop
+        sed -i "s|^Exec=.*|Exec=konsole -e ${SCRIPT_PATH}/start.sh|" ./assets/app_steamos-customizer.desktop
         cp -v ./assets/app_steamos-customizer.desktop ${app_home}/.local/share/applications/steamos-customizer.desktop
         cp -v ./assets/app_steamos-customizer.desktop ${app_home}/Desktop/steamos-customizer.desktop
     fi
