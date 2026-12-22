@@ -124,8 +124,8 @@ opt_wireguard(){
             nmcli connection modify wg0 connection.id "WireGuard VPN"
             mkdir -p "${app_home}/.local/bin"
             cp -v ./assets/opt_wireguard-vpn.sh ${app_home}/.local/bin/wireguard-vpn
-            cp -c ./assets/opt_wireguard-vpn.desktop ${app_home}/.local/share/applications
-            cp -c ./assets/opt_wireguard-vpn.desktop ${app_home}/Desktop
+            cp -v ./assets/opt_wireguard-vpn.desktop ${app_home}/.local/share/applications
+            cp -v ./assets/opt_wireguard-vpn.desktop ${app_home}/Desktop
             # Make sure ~/.local/bin is in PATH for interactive shells
             if ! grep -qs '\.local/bin' "${app_home}/.bashrc"; then
                 echo 'export PATH="$HOME/.local/bin:$PATH"' >> "${app_home}/.bashrc"
