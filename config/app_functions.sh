@@ -124,7 +124,7 @@ draw_menu() {
   5) >> SteamOS plugin section    (like Decky Loader, EmuDeck, NSL, ...)
   6) >> KDE Themeing section
 
-  u) Check for updates
+  7) Settings / Credits
 
   q) Exit
 
@@ -146,7 +146,7 @@ draw_system_menu() {
   5) Install firewall-cmd ruleset (for WLAN & Wireguard)
   6) Add Wireguard config to NetworkManager (+ start/stop script)
   7) Add NFS share toggle script & shortcuts
-  8) Add "ISO mount / unmount" right-click option to dolphin
+  8) Add "ISO mount / unmount" right-click option to Dolphin
 
   9) Create desktop shortcut for Steam Customizer
 
@@ -200,6 +200,47 @@ draw_plugin_menu() {
   7) CryoUtilities
 
   8) Add Nintendo Switch 2 to ES-DE (experimental)
+
+  b) Back
+  q) Exit
+
+========================================================================
+EOF
+    echo -e "${nocolor}"
+}
+
+draw_settings_menu() {
+    echo -e "${white}"
+    cat << "EOF"
+========================================================================
+
+    1) Show environment variables
+    2) Check for script updates
+
+    3) Show installed pacman packages
+    4) Show installed flatpak packages
+
+    5) Show credits
+
+  b) Back
+  q) Exit
+
+========================================================================
+EOF
+    echo -e "${nocolor}"
+}
+
+draw_credits_menu() {
+    echo -e "${white}"
+    cat << "EOF"
+========================================================================
+
+Credits & Thanks ar going to:
+
+  [   Reversal Icon Theme   ] https://github.com/yeyushengfan258/
+  [   GTK/KDE/Icon Themes   ] https://github.com/vinceliuice
+  [   Bibata Cursor Theme   ] https://github.com/ful1e5/Bibata_Cursor
+  [    NonSteamLaunchers    ] https://github.com/moraroy/NonSteamLaunchers-On-Steam-Deck
 
   b) Back
   q) Exit

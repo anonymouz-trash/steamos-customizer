@@ -129,7 +129,47 @@ while true; do
                     ;;
             esac
             ;;
-        u)  update_script ;;
+        7)
+            clear
+            draw_logo
+            draw_settings_menu
+            read -rp "Choice: " choice
+
+            case $choice in
+                1) show_env_vars ;;
+                2) update_script ;;
+                3) show_inst_pkg_official ;;
+                4) show_inst_pkg_flatpak ;;
+                5)
+                    clear
+                    draw_logo
+                    draw_credits_menu
+                    read -rp "Choice: " choice
+                    case $choice in
+                        b)
+                            continue
+                            ;;
+                        q)
+                            echo "Bye"
+                            exit 0
+                            ;;
+                        *)
+                            echo "Incorrect choice..."
+                            sleep 1
+                            ;;
+                    esac
+                    ;;
+                b) continue ;;
+                q)
+                    echo "Bye"
+                    exit 0
+                    ;;
+                *)
+                    echo "Incorrect choice..."
+                    sleep 1
+                    ;;
+            esac
+            ;;
         q)
             echo "Bye"
             exit 0
@@ -140,3 +180,4 @@ while true; do
             ;;
     esac
 done
+
