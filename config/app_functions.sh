@@ -47,6 +47,7 @@ update_script() {
     draw_logo
 
     local status=0 answer
+    echo
     echo -e "${white}[+] Checking for updates...${nocolor}"
     check_update || status=$?
 
@@ -107,7 +108,6 @@ draw_logo() {
   / __/ /____ ___ ___ _  / __ \/ __/ / ___/_ _____ / /____  __ _  (_)__ ___ ____
  _\ \/ __/ -_) _ `/  ' \/ /_/ /\ \  / /__/ // (_-</ __/ _ \/  ' \/ /_ // -_) __/
 /___/\__/\__/\_,_/_/_/_/\____/___/  \___/\_,_/___/\__/\___/_/_/_/_//__/\__/_/
-
 
 EOF
     echo -e "${nocolor}"
